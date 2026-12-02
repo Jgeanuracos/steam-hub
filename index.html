@@ -1,0 +1,193 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>STEAM Project Hub</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap"><style>/* Layout: a cool workshop-grey ground; each course paints its own header band in its
+   course color (--c). Hub > course > project, one view at a time, routed on the hash. */
+:root {
+  --bg: #F3F5F8;
+  --surface: #FFFFFF;
+  --fg: #18202B;
+  --muted: #566273;
+  --line: #D7DDE5;
+  --caution-bg: #FFF2CC;
+  --caution-fg: #5C4500;
+  --cc: var(--c, #365F91);
+  --font-display: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --font-body: "Atkinson Hyperlegible", Verdana, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151B; --surface: #1A2029; --fg: #E5E9EF; --muted: #A1ABB8; --line: #2E3744;
+    --caution-bg: #3A3010; --caution-fg: #F3DF9C; color-scheme: dark;
+  }
+  :root:not([data-theme="light"]) .view { --cc: var(--c-dk, #8DB4E2); }
+}
+:root[data-theme="dark"] {
+  --bg: #11151B; --surface: #1A2029; --fg: #E5E9EF; --muted: #A1ABB8; --line: #2E3744;
+  --caution-bg: #3A3010; --caution-fg: #F3DF9C; color-scheme: dark;
+}
+:root[data-theme="dark"] .view { --cc: var(--c-dk, #8DB4E2); }
+
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 1.0625rem/1.6 var(--font-body); }
+.wrap {
+  max-width: 62rem; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+a { color: var(--cc); }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--cc); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* header bands: solid course color, white type. In dark mode the band darkens. */
+.hhead, .chead, .phead {
+  --band: var(--c, #17365D);
+  background: var(--band); color: #fff;
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 2.25rem); padding-bottom: 2rem;
+}
+.hhead { --band: #17365D; background: #17365D linear-gradient(90deg, #365F91 0 25%, #2E6B3F 25% 50%, #9B2226 50% 75%, #A84A12 75%) bottom / 100% 6px no-repeat; }
+.phead { padding-bottom: 1.5rem; }
+.eyebrow { margin: 0 0 .35rem; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; opacity: .85; font-weight: 700; }
+.hhead h1, .chead h1 { font-size: clamp(2rem, 6vw, 3.1rem); font-weight: 800; }
+.phead h1 { font-size: clamp(1.7rem, 5vw, 2.6rem); font-weight: 800; }
+.sub { margin: .6rem 0 0; max-width: 38rem; opacity: .9; }
+.back { display: inline-block; color: #fff; opacity: .9; text-decoration: none; font-weight: 700; margin-bottom: 1rem; }
+.back:hover { opacity: 1; text-decoration: underline; }
+.meta { list-style: none; padding: 0; margin: .9rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+.meta li { border: 1.5px solid rgba(255,255,255,.55); border-radius: 999px; padding: .15rem .75rem; font-size: .9rem; font-weight: 700; }
+
+.content { padding-block: 1.75rem 3rem; }
+
+/* home: course tiles */
+.cgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+.ctile {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem;
+  min-height: 9rem; padding: 1.1rem 1.2rem; border-radius: 10px;
+  background: var(--c); color: #fff; text-decoration: none;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.ctile:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.cname { font: 800 1.45rem/1.1 var(--font-display); }
+.ccount { font-size: .95rem; font-weight: 700; opacity: .92; }
+
+/* course: project cards */
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 1rem; }
+.pcard {
+  display: flex; flex-direction: column; gap: .5rem; padding: 1.2rem;
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px;
+  color: var(--fg); text-decoration: none;
+}
+.pcard:hover { border-color: var(--cc); }
+.pcard h3 { font-size: 1.3rem; }
+.pcard p { margin: 0; color: var(--muted); }
+.pill { align-self: flex-start; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--cc); border: 1.5px solid var(--cc); border-radius: 999px; padding: .05rem .6rem; }
+.go { margin-top: auto; color: var(--cc); font-weight: 700; }
+
+/* project tabs */
+.tabs-wrap { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
+.tabs { display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: thin; }
+.tabs button {
+  flex: none; font: 700 1rem var(--font-body); color: var(--muted); background: none; border: 0;
+  padding: .85rem .9rem .7rem; border-bottom: 3px solid transparent; cursor: pointer;
+}
+.tabs button:hover { color: var(--fg); }
+.tabs button[aria-selected="true"] { color: var(--cc); border-bottom-color: var(--cc); }
+
+.panel { max-width: 46rem; display: grid; gap: 2rem; }
+.panel:has(.dgrid), .panel:has(.ggrid) { max-width: none; }
+.block h2 { font-size: 1.35rem; color: var(--cc); margin-bottom: .6rem; }
+.block p { margin: 0 0 .75rem; }
+.block ul { margin: 0 0 .75rem; padding-left: 1.3rem; }
+.block li { margin-bottom: .3rem; }
+.lede p { font-size: 1.2rem; margin: 0; }
+ul.cols { columns: 2 14rem; column-gap: 2rem; }
+.caution { background: var(--caution-bg); color: var(--caution-fg); padding: .75rem 1rem; border-radius: 6px; }
+.note { color: var(--muted); font-size: .95rem; }
+
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); margin-bottom: .75rem; }
+table { border-collapse: collapse; width: 100%; font-size: .97rem; }
+th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border-bottom: 1px solid var(--line); }
+th { font-family: var(--font-display); font-weight: 600; font-size: .85rem; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--cc); background: color-mix(in srgb, var(--cc) 9%, var(--surface)); }
+tr:last-child td { border-bottom: 0; }
+tr.total td { font-weight: 700; }
+td:nth-child(n+2) { color: var(--fg); }
+.ck { width: 2.4rem; text-align: center; }
+.ck input { width: 1.25rem; height: 1.25rem; accent-color: var(--cc); cursor: pointer; margin-top: .15rem; }
+tr:has(input:checked) td:not(.ck) { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+
+/* deliverables */
+.dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 1rem; }
+.dcard { display: flex; gap: .9rem; padding: 1rem; background: var(--surface); border: 1.5px solid var(--line); border-radius: 10px; }
+.num { flex: none; width: 2.8rem; height: 2.8rem; display: grid; place-items: center; border-radius: 8px;
+  background: var(--cc); color: var(--surface); font: 800 1.05rem var(--font-display); }
+.num.build { font-size: .68rem; line-height: 1.05; text-align: center; padding: 0 .2rem; }
+.dbody { min-width: 0; display: flex; flex-direction: column; gap: .35rem; flex: 1; }
+.dbody h3 { font-size: 1.1rem; }
+.dbody p { margin: 0; color: var(--muted); font-size: .95rem; }
+.due { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-weight: 700; color: var(--fg) !important; }
+.due span:last-child { color: var(--cc); }
+.links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .35rem; }
+.btn { display: inline-block; padding: .45rem .9rem; border-radius: 6px; background: var(--cc); color: var(--surface);
+  font-weight: 700; text-decoration: none; font-size: .95rem; }
+.btn.ghost { background: none; color: var(--cc); border: 1.5px solid var(--cc); }
+.btn:hover { filter: brightness(1.1); }
+.handin { font-weight: 700; color: var(--muted); }
+
+.empty { border: 2px dashed var(--line); border-radius: 10px; padding: 2rem 1.25rem; text-align: center; color: var(--muted); }
+.empty p { margin: 0; }
+.empty-h { font: 600 1.15rem var(--font-display); color: var(--fg); margin-bottom: .3rem !important; }
+.ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
+.ggrid figure { margin: 0; }
+.ggrid img { border-radius: 8px; aspect-ratio: 4/3; object-fit: cover; width: 100%; }
+.ggrid figcaption { color: var(--muted); font-size: .9rem; margin-top: .3rem; }
+
+.foot { color: var(--muted); font-size: .85rem; padding-block: 1.5rem 2rem; border-top: 1px solid var(--line); }
+body.embed .phead { margin-top: 0; padding-top: 1.5rem; }
+@media (prefers-reduced-motion: reduce) { .ctile { transition: none; } .ctile:hover { transform: none; } }
+</style></head><body><main id="hub"><section class="view home" data-view="home"><header class="hhead"><div class="wrap"><p class="eyebrow">Columbia High School</p><h1>STEAM Project Hub</h1><p class="sub">Choose your course to see the project you are working on.</p></div></header><div class="wrap content"><div class="cgrid"><a class="ctile" href="#intro-to-steam" style="--c:#365F91;--c-dk:#8DB4E2"><span class="cname">Intro to STEAM</span><span class="ccount">1 active project</span></a><a class="ctile" href="#forensics" style="--c:#2E6B3F;--c-dk:#7CC892"><span class="cname">Forensics</span><span class="ccount">No active projects</span></a><a class="ctile" href="#robotics" style="--c:#9B2226;--c-dk:#EC8A8A"><span class="cname">Robotics</span><span class="ccount">No active projects</span></a><a class="ctile" href="#engineering" style="--c:#A84A12;--c-dk:#F0A06A"><span class="cname">Engineering</span><span class="ccount">No active projects</span></a></div></div></section><section class="view project" data-view="cardboard-architecture" style="--c:#365F91;--c-dk:#8DB4E2" hidden><header class="phead"><div class="wrap"><a class="back" href="#intro-to-steam">&larr; Intro to STEAM</a><p class="eyebrow">Intro to STEAM</p><h1>Cardboard Architecture Challenge</h1><ul class="meta"><li>Teams of 2-3</li><li>3 weeks</li><li>100 points</li></ul></div></header><div class="tabs-wrap"><div class="wrap"><div class="tabs" role="tablist"><button type="button" role="tab" id="cardboard-architecture-tab-overview" aria-controls="cardboard-architecture-overview" aria-selected="true" data-tab="overview">Overview</button><button type="button" role="tab" id="cardboard-architecture-tab-assignment" aria-controls="cardboard-architecture-assignment" aria-selected="false" data-tab="assignment">Assignment</button><button type="button" role="tab" id="cardboard-architecture-tab-checklist" aria-controls="cardboard-architecture-checklist" aria-selected="false" data-tab="checklist">Checklist</button><button type="button" role="tab" id="cardboard-architecture-tab-rubric" aria-controls="cardboard-architecture-rubric" aria-selected="false" data-tab="rubric">Rubric</button><button type="button" role="tab" id="cardboard-architecture-tab-documents" aria-controls="cardboard-architecture-documents" aria-selected="false" data-tab="documents">Documents</button><button type="button" role="tab" id="cardboard-architecture-tab-gallery" aria-controls="cardboard-architecture-gallery" aria-selected="false" data-tab="gallery">Gallery</button></div></div></div><div class="wrap content"><div class="panel" role="tabpanel" id="cardboard-architecture-overview" aria-labelledby="cardboard-architecture-tab-overview"><div class="lede"><p>A team project (2-3 students) for 3 weeks. Design a building in Tinkercad, then build it from cardboard. 100 points.</p></div><section class="block"><h2>What You Will Learn</h2><ul class="cols"><li>Residential, commercial, and industrial design</li><li>Safe cutting with blades</li><li>3D modeling in Tinkercad</li><li>Building strong, square structures</li><li>Using a scale</li><li>Planning a team project</li><li>Making a cut plan</li><li>Checking quality</li></ul></section><section class="block"><h2>Week by Week</h2><div class="tbl"><table><thead><tr><th class="ck" aria-label="Done"></th><th>Week</th><th>In Class</th><th>Due / Checkpoint</th></tr></thead><tbody><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t2-0" data-save="cardboard-architecture-c-t2-0" aria-label="Done: 1"></td><td>1</td><td>Team Contract. Research the 3 building types. Choose a building and a scale. Rough sketches.</td><td>Checkpoint 1: Design Brief approved</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t2-1" data-save="cardboard-architecture-c-t2-1" aria-label="Done: 2"></td><td>2</td><td>Tinkercad model at scale. Screenshots from 4 views. Cut plan for the 2 sheets.</td><td>Checkpoint 2: model and cut plan approved</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t2-2" data-save="cardboard-architecture-c-t2-2" aria-label="Done: 3"></td><td>3</td><td>Blade safety check. Cut, assemble, and check. Attach to the platform. Gallery walk.</td><td>Building, QC Checklist, and Reflection due</td></tr></tbody></table></div></section><section class="block"><h2>What You Turn In</h2><div class="tbl"><table><thead><tr><th>What You Turn In</th><th>Where</th><th>When</th><th>Points</th></tr></thead><tbody><tr><td>Team Contract</td><td>Deliverable 1</td><td>Week 1</td><td>Checked</td></tr><tr><td>Research and Design Brief</td><td>Deliverable 2</td><td>End of Week 1</td><td>20</td></tr><tr><td>Tinkercad Model and Cut Plan</td><td>Deliverable 3</td><td>End of Week 2</td><td>30</td></tr><tr><td>Build QC Checklist</td><td>Deliverable 4</td><td>Week 3</td><td>Checked</td></tr><tr><td>Your Cardboard Building</td><td>Give to teacher</td><td>End of Week 3</td><td>50</td></tr><tr><td>Reflection</td><td>Deliverable 5</td><td>End of Week 3</td><td>Checked</td></tr></tbody></table></div></section></div><div class="panel" role="tabpanel" id="cardboard-architecture-assignment" aria-labelledby="cardboard-architecture-tab-assignment" hidden><section class="block"><h2>Your Mission</h2><p>Design a building and build a model of it from cardboard. Your team chooses a residential, commercial, or industrial building. It can have one story or many stories. First, research the 3 building types. Then make a 3D model of your building in Tinkercad. Last, cut the parts from cardboard and assemble the building on a platform from your teacher.</p><p>You can copy a real building. You can also design your own. Detailed, well-planned designs get the highest scores.</p></section><section class="block"><h2>Team Setup</h2><p><strong>Teams: </strong>2 or 3 students. In a team of 2, the Project Lead is also the Build Lead.</p><p><strong>Project Lead: </strong>Keeps the team on schedule. Leads the research and the Design Brief.</p><p><strong>CAD Lead: </strong>Leads the Tinkercad model. Makes sure that the model is at scale.</p><p><strong>Build Lead: </strong>Leads the cut plan and the build. Does the quality checks.</p><p><strong>All team members </strong>research, model, cut, and build. Your team completes and signs Deliverable 1 Team Contract.</p></section><section class="block"><h2>What You Will Learn</h2><ul><li>How residential, commercial, and industrial buildings are different.</li><li>How to make a 3D model at scale in Tinkercad.</li><li>How to use a scale to change real sizes to model sizes.</li><li>How to change a 3D model into flat panels (a cut plan).</li><li>How to cut cardboard safely and accurately.</li><li>How to assemble a strong, square structure.</li></ul></section><section class="block"><h2>Design Constraints</h2><ul><li>Footprint: 18 in x 18 in maximum. The footprint is the area that the building covers on the platform.</li><li>Material: 2 sheets of corrugated cardboard, 36 in x 32 in each. All structural parts must be cardboard from these 2 sheets.</li><li>Details: You can use paint, markers, and paper on the surfaces.</li><li>Scale: 1/4 in = 1 ft for 1 or 2 stories. 1/8 in = 1 ft for 3 or more stories. Use one scale for all parts.</li><li>Glue: Hot glue. Use CA (super) glue only with teacher approval, and only for small detail parts.</li><li>Your Tinkercad model and your cardboard building must agree: same scale, same shape, same details.</li></ul></section><section class="block"><h2>Safety</h2><p class="caution"><strong>CAUTION: </strong>Box cutters and X-Acto knives cause deep cuts. Your teacher must sign your Blade Safety Check (Deliverable 4) before you use a blade.</p><ul><li>Always cut on a cutting mat. Use a metal ruler as a guide.</li><li>Cut away from your body. Keep your other hand behind the blade.</li><li>Make several light cuts. Do not push hard to cut in one pass.</li><li>Close or cover the blade each time that you put it down. Do not walk with an open blade.</li><li>Hot glue causes burns. Do not touch the tip or the hot glue.</li><li>CA glue bonds skin in seconds. Wear eye protection when you use it.</li><li>Tell your teacher immediately about all cuts and burns.</li></ul></section><section class="block"><h2>Quick Concept Guide</h2><div class="tbl"><table><thead><tr><th>Concept</th><th>What It Means</th><th>Why It Matters</th></tr></thead><tbody><tr><td>Residential</td><td>A building where people live: a house, apartment, or condo.</td><td>Rooms for living, sleeping, and cooking. Windows, doors, and roofs at a human size.</td></tr><tr><td>Commercial</td><td>A building for business: a store, office, restaurant, or hotel.</td><td>Large entrances, signs, glass fronts, and open floors for customers or workers.</td></tr><tr><td>Industrial</td><td>A building for making, storing, or moving goods: a factory or warehouse.</td><td>Tall open spaces, loading docks, large doors, and few windows.</td></tr><tr><td>Scale</td><td>The ratio between the model and the real building. At 1/4 in = 1 ft, a 10 ft wall is 2.5 in tall.</td><td>Use the scale to change each real size into a model size.</td></tr><tr><td>Footprint</td><td>The area that the building covers on the ground.</td><td>Your footprint must fit in 18 in x 18 in.</td></tr><tr><td>Cut plan</td><td>A drawing of each flat panel that you will cut, placed on the cardboard sheets.</td><td>It shows that your building fits on 2 sheets before you cut.</td></tr></tbody></table></div></section><section class="block"><h2>Important Design Requirement</h2><p><strong>Plan first, cut second. </strong>Do not cut cardboard before your teacher approves your Tinkercad model and cut plan (Checkpoint 2). A good cut plan saves cardboard and time. If you make a cutting mistake, you have only 2 sheets.</p></section><section class="block"><h2>Recommended Work Process</h2><ul><li>Week 1, Research and plan: Compare the 3 building types. Choose your building. Make rough sketches and choose a scale.</li><li>Week 2, Tinkercad: Make the 3D model at scale. Then make the cut plan: a list of all flat panels and their sizes.</li><li>Week 3, Build: Do the blade safety check. Cut, assemble, and check your building. Attach it to the platform.</li></ul></section><section class="block"><h2>Remember</h2><p>Measure two times and cut one time. Each panel must agree with your cut plan. If your building does not agree with your model, write the reason in your Reflection.</p></section></div><div class="panel" role="tabpanel" id="cardboard-architecture-checklist" aria-labelledby="cardboard-architecture-tab-checklist" hidden><section class="block"><h2>Phase 1: Research and Plan (Week 1)</h2><div class="tbl"><table><thead><tr><th class="ck" aria-label="Done"></th><th>Requirement</th><th>Why / What This Means</th></tr></thead><tbody><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t4-0" data-save="cardboard-architecture-c-t4-0" aria-label="Done: Our team chose roles and signed the Team Contract."></td><td>Our team chose roles and signed the Team Contract.</td><td>Each role leads one part of the project.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t4-1" data-save="cardboard-architecture-c-t4-1" aria-label="Done: We compared residential, commercial, and industrial buildings."></td><td>We compared residential, commercial, and industrial buildings.</td><td>Your building must show the features of its type.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t4-2" data-save="cardboard-architecture-c-t4-2" aria-label="Done: We chose our building and our scale."></td><td>We chose our building and our scale.</td><td>Use 1/4 in = 1 ft for 1-2 stories, 1/8 in = 1 ft for 3 or more.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t4-3" data-save="cardboard-architecture-c-t4-3" aria-label="Done: We made rough sketches of the front and the top."></td><td>We made rough sketches of the front and the top.</td><td>Sketches are fast. Change ideas now, not in Week 3.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t4-4" data-save="cardboard-architecture-c-t4-4" aria-label="Done: Our footprint is 18 in x 18 in or smaller."></td><td>Our footprint is 18 in x 18 in or smaller.</td><td>The building must fit on the platform.</td></tr></tbody></table></div></section><section class="block"><h2>Phase 2: Tinkercad Model and Cut Plan (Week 2)</h2><div class="tbl"><table><thead><tr><th class="ck" aria-label="Done"></th><th>Requirement</th><th>Why / What This Means</th></tr></thead><tbody><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t5-0" data-save="cardboard-architecture-c-t5-0" aria-label="Done: Our Tinkercad model is at our scale."></td><td>Our Tinkercad model is at our scale.</td><td>Change each real size to a model size before you model it.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t5-1" data-save="cardboard-architecture-c-t5-1" aria-label="Done: The model has all the details that we will build."></td><td>The model has all the details that we will build.</td><td>If it is not in the model, it is not in the plan.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t5-2" data-save="cardboard-architecture-c-t5-2" aria-label="Done: We took screenshots from the front, side, top, and a 3D view."></td><td>We took screenshots from the front, side, top, and a 3D view.</td><td>You will compare the building to these views.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t5-3" data-save="cardboard-architecture-c-t5-3" aria-label="Done: We listed each flat panel and its size on the cut plan."></td><td>We listed each flat panel and its size on the cut plan.</td><td>Each wall, floor, and roof part is a panel.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t5-4" data-save="cardboard-architecture-c-t5-4" aria-label="Done: All panels fit on our 2 sheets."></td><td>All panels fit on our 2 sheets.</td><td>You do not get more cardboard.</td></tr></tbody></table></div></section><section class="block"><h2>Phase 3: Cut and Build (Week 3)</h2><div class="tbl"><table><thead><tr><th class="ck" aria-label="Done"></th><th>Requirement</th><th>Why / What This Means</th></tr></thead><tbody><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t6-0" data-save="cardboard-architecture-c-t6-0" aria-label="Done: Each team member passed the Blade Safety Check."></td><td>Each team member passed the Blade Safety Check.</td><td>Your teacher signs it before you use a blade.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t6-1" data-save="cardboard-architecture-c-t6-1" aria-label="Done: We marked each panel on the cardboard before we cut."></td><td>We marked each panel on the cardboard before we cut.</td><td>Measure two times and cut one time.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t6-2" data-save="cardboard-architecture-c-t6-2" aria-label="Done: We cut on a mat with a metal ruler, with light cuts."></td><td>We cut on a mat with a metal ruler, with light cuts.</td><td>Light cuts are safer and give straighter edges.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t6-3" data-save="cardboard-architecture-c-t6-3" aria-label="Done: Our walls are square and our floors are level."></td><td>Our walls are square and our floors are level.</td><td>Use a square to check each corner.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t6-4" data-save="cardboard-architecture-c-t6-4" aria-label="Done: We completed the Build QC Checklist."></td><td>We completed the Build QC Checklist.</td><td>Repair problems before you attach the building.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t6-5" data-save="cardboard-architecture-c-t6-5" aria-label="Done: We attached the building to the platform."></td><td>We attached the building to the platform.</td><td>Follow the instructions from your teacher.</td></tr></tbody></table></div></section><section class="block"><h2>Phase 4: Show and Reflect (Week 3)</h2><div class="tbl"><table><thead><tr><th class="ck" aria-label="Done"></th><th>Requirement</th><th>Why / What This Means</th></tr></thead><tbody><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t7-0" data-save="cardboard-architecture-c-t7-0" aria-label="Done: We took a photo of the building from 4 sides."></td><td>We took a photo of the building from 4 sides.</td><td>The photos go with your building.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t7-1" data-save="cardboard-architecture-c-t7-1" aria-label="Done: I answered all 5 Reflection questions."></td><td>I answered all 5 Reflection questions.</td><td>Use examples from your building.</td></tr></tbody></table></div></section><section class="block"><h2>Final Check Before Submitting</h2><div class="tbl"><table><thead><tr><th class="ck" aria-label="Done"></th><th>Requirement</th><th>Why / What This Means</th></tr></thead><tbody><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t8-0" data-save="cardboard-architecture-c-t8-0" aria-label="Done: The footprint is 18 in x 18 in or smaller."></td><td>The footprint is 18 in x 18 in or smaller.</td><td>Measure it.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t8-1" data-save="cardboard-architecture-c-t8-1" aria-label="Done: All structure is cardboard from our 2 sheets."></td><td>All structure is cardboard from our 2 sheets.</td><td>Paint, markers, and paper are only for surfaces.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t8-2" data-save="cardboard-architecture-c-t8-2" aria-label="Done: The building agrees with our Tinkercad model."></td><td>The building agrees with our Tinkercad model.</td><td>Compare it to your 4 screenshots.</td></tr><tr><td class="ck"><input type="checkbox" id="cardboard-architecture-c-t8-3" data-save="cardboard-architecture-c-t8-3" aria-label="Done: All Deliverables are complete and have our names."></td><td>All Deliverables are complete and have our names.</td><td>Check the What You Turn In table.</td></tr></tbody></table></div></section><section class="block"><h2>Teacher Checkpoints</h2><p>Checkpoint 1: Design Brief approved (Week 1)</p><p>Checkpoint 2: Model and cut plan approved (Week 2)</p><p>Checkpoint 3: Blade Safety Check signed (Week 3)</p><p><strong>Final:</strong> Building, QC Checklist, and Reflection submitted</p></section></div><div class="panel" role="tabpanel" id="cardboard-architecture-rubric" aria-labelledby="cardboard-architecture-tab-rubric" hidden><section class="block"><h2>How You Are Graded</h2><div class="tbl"><table><thead><tr><th>What</th><th>Points</th><th>What full points looks like</th></tr></thead><tbody><tr><td>Research and Design Brief (Deliverable 2)</td><td>20</td><td>The comparison of the 3 building types is correct and specific. The scale, size, and features are planned.</td></tr><tr><td>Tinkercad Model and Cut Plan (Deliverable 3)</td><td>30</td><td>The model is at scale and has all the details that you will build. The cut plan fits on the 2 sheets.</td></tr><tr><td>Cardboard Building</td><td>50</td><td>The building agrees with the model. It is detailed and well made: clean cuts, square walls, clean glue.</td></tr><tr class="total"><td>Total</td><td>100</td><td></td></tr></tbody></table></div></section><p class="note"><strong>Checked</strong> means the item is required and your teacher examines or signs it. It has no points, but your graded work depends on it.</p></div><div class="panel" role="tabpanel" id="cardboard-architecture-documents" aria-labelledby="cardboard-architecture-tab-documents" hidden><section class="block"><h2>Round 1: Research and Plan (Week 1)</h2><div class="dgrid"><article class="dcard"><span class="num">D1</span><div class="dbody"><h3>Team Contract</h3><p>roles, norms, safety commitment, conflict plan, signatures</p><p class="due"><span>Week 1</span><span>Checked</span></p><div class="links"><a class="btn" href="https://drive.google.com/file/d/1RfmWLt1-f1vYfwVyVvmXNcKyo6bjsUR6/view" target="_blank" rel="noopener">Open document</a></div></div></article><article class="dcard"><span class="num">D2</span><div class="dbody"><h3>Research and Design Brief</h3><p>the 3 building types, your choice, scale, and rough sketches</p><p class="due"><span>End of Week 1</span><span>20 pts</span></p><div class="links"><a class="btn" href="https://drive.google.com/file/d/1TFdAGSGAO4zX2g4ylCGAY4u40MOQ-Pxk/view" target="_blank" rel="noopener">Open document</a></div></div></article></div></section><section class="block"><h2>Round 2: Tinkercad and Cut Plan (Week 2)</h2><div class="dgrid"><article class="dcard"><span class="num">D3</span><div class="dbody"><h3>Tinkercad Model and Cut Plan</h3><p>4 screenshots, scale check, and a panel list for the 2 sheets</p><p class="due"><span>End of Week 2</span><span>30 pts</span></p><div class="links"><a class="btn" href="https://drive.google.com/file/d/1Px6ueCn4iJZcqH0eEe9L8z4eAS7QwG4C/view" target="_blank" rel="noopener">Open document</a></div></div></article></div></section><section class="block"><h2>Round 3: Build and Reflect (Week 3)</h2><div class="dgrid"><article class="dcard"><span class="num">D4</span><div class="dbody"><h3>Build QC Checklist</h3><p>blade safety check and build checks</p><p class="due"><span>Week 3</span><span>Checked</span></p><div class="links"><a class="btn" href="https://drive.google.com/file/d/10l_2ksObXcuzMUS1pY5-v-_u-OBbqDIR/view" target="_blank" rel="noopener">Open document</a></div></div></article><article class="dcard"><span class="num build">Turn in</span><div class="dbody"><h3>Your Cardboard Building</h3><p>on the platform, with a photo from 4 sides</p><p class="due"><span>End of Week 3</span><span>50 pts</span></p><div class="links"><span class="handin">Give to teacher</span></div></div></article><article class="dcard"><span class="num">D5</span><div class="dbody"><h3>Reflection</h3><p>all 5 questions in complete sentences</p><p class="due"><span>End of Week 3</span><span>Checked</span></p><div class="links"><a class="btn" href="https://drive.google.com/file/d/1NgWmBz7L0lKFGl6uSnuhR5MyOb0pnYjR/view" target="_blank" rel="noopener">Open document</a></div></div></article></div></section><section class="block"><h2>Full documents</h2><div class="links"><a class="btn ghost" href="https://drive.google.com/file/d/1JhVtldmtQxManbs3i3niKfY4iS-9QzIg/view" target="_blank" rel="noopener">Student Assignment (full document)</a><a class="btn ghost" href="https://drive.google.com/file/d/1oLBZigdTRtGDDlSH7f3Edmo3QvnYYVI3/view" target="_blank" rel="noopener">Student Checklist (full document)</a></div></section></div><div class="panel" role="tabpanel" id="cardboard-architecture-gallery" aria-labelledby="cardboard-architecture-tab-gallery" hidden><div class="empty"><p class="empty-h">No photos yet</p><p>Photos of finished projects from past classes will go here.</p></div></div></div></section><section class="view course" data-view="intro-to-steam" style="--c:#365F91;--c-dk:#8DB4E2" hidden><header class="chead"><div class="wrap"><a class="back" href="#home">&larr; All courses</a><h1>Intro to STEAM</h1></div></header><div class="wrap content"><h2 class="sr">Projects</h2><div class="pgrid"><a class="pcard" href="#cardboard-architecture"><span class="pill">Active</span><h3>Cardboard Architecture Challenge</h3><p>Teams of 2-3 &middot; 3 weeks &middot; 100 points</p><span class="go">Open project &rarr;</span></a></div></div></section><section class="view course" data-view="forensics" style="--c:#2E6B3F;--c-dk:#7CC892" hidden><header class="chead"><div class="wrap"><a class="back" href="#home">&larr; All courses</a><h1>Forensics</h1></div></header><div class="wrap content"><h2 class="sr">Projects</h2><div class="pgrid"><div class="empty"><p class="empty-h">Nothing assigned right now</p><p>Your teacher will post the next project here.</p></div></div></div></section><section class="view course" data-view="robotics" style="--c:#9B2226;--c-dk:#EC8A8A" hidden><header class="chead"><div class="wrap"><a class="back" href="#home">&larr; All courses</a><h1>Robotics</h1></div></header><div class="wrap content"><h2 class="sr">Projects</h2><div class="pgrid"><div class="empty"><p class="empty-h">Nothing assigned right now</p><p>Your teacher will post the next project here.</p></div></div></div></section><section class="view course" data-view="engineering" style="--c:#A84A12;--c-dk:#F0A06A" hidden><header class="chead"><div class="wrap"><a class="back" href="#home">&larr; All courses</a><h1>Engineering</h1></div></header><div class="wrap content"><h2 class="sr">Projects</h2><div class="pgrid"><div class="empty"><p class="empty-h">Nothing assigned right now</p><p>Your teacher will post the next project here.</p></div></div></div></section></main><footer class="foot"><div class="wrap">Built 0.5.0 from the course documents. Questions? Ask your teacher.</div></footer><script>(function () {
+  var views = document.querySelectorAll('.view');
+  function show() {
+    if (views.length < 2) return;               // embed: one project, no routing
+    var id = (location.hash || '#home').slice(1);
+    var found = false;
+    views.forEach(function (v) { var on = v.dataset.view === id; v.hidden = !on; if (on) found = true; });
+    if (!found) views.forEach(function (v) { v.hidden = v.dataset.view !== 'home'; });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', show);
+  show();
+
+  // tabs inside each project
+  document.querySelectorAll('.project').forEach(function (p) {
+    var btns = p.querySelectorAll('[role="tab"]');
+    function pick(btn) {
+      btns.forEach(function (b) {
+        var on = b === btn;
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.tabIndex = on ? 0 : -1;
+        document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+      });
+    }
+    btns.forEach(function (b, i) {
+      b.tabIndex = i === 0 ? 0 : -1;
+      b.addEventListener('click', function () { pick(b); });
+      b.addEventListener('keydown', function (e) {
+        var j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : null;
+        if (j === null) return;
+        var n = btns[(j + btns.length) % btns.length]; n.focus(); pick(n);
+      });
+    });
+  });
+
+  // checklist boxes: remembered on this device when the browser allows it
+  document.querySelectorAll('input[data-save]').forEach(function (box) {
+    var k = 'steamhub:' + box.dataset.save;
+    try { box.checked = localStorage.getItem(k) === '1'; } catch (e) {}
+    box.addEventListener('change', function () {
+      try { localStorage.setItem(k, box.checked ? '1' : '0'); } catch (e) {}
+    });
+  });
+})();
+</script></body></html>
